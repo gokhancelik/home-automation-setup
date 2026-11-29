@@ -1,0 +1,15 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  creationTimestamp: null
+  name: trading-db-credentials
+  namespace: data-storage
+spec:
+  encryptedData:
+    password: AgDXQuQ6fffG2xu7T8zmnpV5quImU6Ns78gplOZrosMufwA/lpaEi8joAn1lWo8KY737BJOGCJyGVuyO90OrFAGNcFFXnp2hwar+aW5DjlWKlCpGnOAsECzdj37ZVV0A5Nxo2cktvcGcDNMIepINTjDMJ5a/ow/uEZe7m/vhLB8/VIQ6tNzuQmU1uUAOada2PM+4Akh8yi4aDUXaaawE+OJ0A7A/npOG9tzxyCAWXSYzuN4blQkuy/9lVDhPhGMhbfjANt+XFgAJ2nCOLTxclxYT1vVjkYnOLS8ZKfz71Z4mPck0Kau58E7GnDw8GDrsR6vOkhLNUEhQmt3KDu6FX5emGEnxc2XvLbNAQsetR961LHB1qnFRF6xo9jMB2xIUE5iOqjul20GzVLV9Cwp1LxN8SVuvJBNNB939BNL2fG+/gtK+4E37n1R63GgudHWgmQxIx1ZftTGn+p9yveRWbhPyids7UhLIooBttO5V9uQgEtxrsEFCc8vFtt7wJfkz0gRmDelNVHVA4zFMsKpDoZcrUrQu7LtdpySo51EcxHXg2hKz/NJbjwGCKpI8AutgFv4FhNLa4Cm+NSRJvfRSFafx0SlRqxKCsGA9CMRyp6s8lMXZ3O4SH8Jfe+hDyxNVvPEf0a6vswjkqgNY1eIICeLcau+yMUCaqhRtVpy/0SqBuLn9eZy13ZH9qEAfXPNUb60gqniIzVWhUL9zFxKVtXxXitngHb6tZyJFHkK7fqWG0kb81QCdQKEM03yt2DWaZe0=
+  template:
+    metadata:
+      creationTimestamp: null
+      name: trading-db-credentials
+      namespace: data-storage
