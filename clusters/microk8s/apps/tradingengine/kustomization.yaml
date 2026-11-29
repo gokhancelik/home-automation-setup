@@ -15,4 +15,4 @@ resources:
   - imagepolicy-frontend.yaml
   - imageupdateautomation.yaml
   # Step 3, after the trading-db init job has run and the app repo's sealed secrets are committed:
-  # - flux-kustomization.yaml
+  - flux-kustomization.yaml
