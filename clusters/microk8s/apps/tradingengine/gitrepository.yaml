@@ -9,4 +9,4 @@ spec:
   ref:
     branch: main
   secretRef:
-    name: tradingengine-github-token # sealed fine-grained PAT; expires: <DATE, also in the calendar>
+    name: factory-lens-github-token # shared with factory-lens-rw; PAT must include gokhancelik/TradingEngine (contents rw)

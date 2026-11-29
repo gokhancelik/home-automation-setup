@@ -23,6 +23,7 @@ Each step is one commit to `main` here; Flux applies it. Never `kubectl apply`.
    Add the PAT's expiry date as a comment in `gitrepository.yaml`, then uncomment the step 2 lines in `kustomization.yaml`.
    The image objects reuse the existing cluster-wide `ghcr-flux-pull` secret. Decide first how image automation
    pushes to the protected `main` of TradingEngine (owner bypass, or a `flux/image-updates` branch), or it fails silently.
+   Reuses factory-lens-github-token; no separate PAT.
 3. **Database.** Seal `trading-db-credentials` (key `password`, namespace `data-storage`, the same password as the
    app repo's `trading-db` connection string) into `clusters/microk8s/databases/postgresql/trading-db-sealed.yaml`
    and uncomment the two trading lines in `clusters/microk8s/databases/postgresql/kustomization.yaml`.
