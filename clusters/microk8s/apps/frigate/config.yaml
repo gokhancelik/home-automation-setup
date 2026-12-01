@@ -135,10 +135,10 @@ data:
         enabled: true  # Re-enabled - camera is active
         ffmpeg:
           inputs:
-            - path: rtsp://{BACKYARD_USER}:{BACKYARD_PASSWORD}@10.10.40.207:8554/ch4
+            - path: rtsp://{BACKYARD_USER}:{BACKYARD_PASSWORD}@192.168.1.207:8554/ch4
               roles:
                 - detect
-            - path: rtsp://{BACKYARD_USER}:{BACKYARD_PASSWORD}@10.10.40.207:8554/ch3  # Lower quality stream for recording
+            - path: rtsp://{BACKYARD_USER}:{BACKYARD_PASSWORD}@192.168.1.207:8554/ch3  # Lower quality stream for recording
               roles:
                 - record
         detect:
