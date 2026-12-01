@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home network topology</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; background: #fafafa; color: #222; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { color: #666; font-size: 13px; margin-bottom: 8px; }
+  .legend span { display: inline-block; margin-right: 14px; font-size: 13px; }
+  .note { color: #666; font-size: 12px; margin-top: 8px; }
+  svg { background: #fff; border: 1px solid #ddd; border-radius: 6px; max-width: 100%; height: auto; }
+  .sw { fill: #fff; stroke: #444; stroke-width: 1.5; }
+  .router { fill: #eef4ff; stroke: #2a5db0; stroke-width: 1.5; }
+  .title { font-size: 14px; font-weight: bold; }
+  .port { font-size: 12px; }
+  .small { font-size: 11px; fill: #666; }
+  .trunk { stroke: #2a5db0; stroke-width: 3; fill: none; }
+  .via { stroke: #888; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+</style>
+</head>
+<body>
+<h1>Home network topology</h1>
+<div class="meta" id="meta"></div>
+<div class="legend" id="legend"></div>
+<svg id="map" width="1000" height="640" viewBox="0 0 1000 640" role="img" aria-label="Network topology"></svg>
+<div class="note">Ports show their current state. "planned" is the zone each device moves to after the VLAN migration. Edit topology.json to update.</div>
+<script>
+const ZONE_COLOR = {
+  LAN: "#b9d7b9", Servers: "#7bb37b", Trusted: "#4a90d9", IoT: "#e8a33d",
+  Cameras: "#d9534f", Guest: "#9b9b9b", Uplink: "#2a5db0", None: "#eeeeee"
+};
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("map");
+
+function el(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+
+function draw(t) {
+  document.getElementById("meta").textContent = "Last updated " + t.updated;
+  const legend = document.getElementById("legend");
+  for (const [zone, color] of Object.entries(ZONE_COLOR)) {
+    const s = document.createElement("span");
+    s.innerHTML = '<b style="color:' + color + '">■</b> ' + zone;
+    legend.appendChild(s);
+  }
+
+  const byId = {};
+  for (const n of t.nodes) {
+    n.w = 280;
+    n.h = 50 + 20 * n.ports.length;
+    byId[n.id] = n;
+  }
+
+  // Links first, so the boxes sit on top of them.
+  for (const l of t.links) {
+    const a = byId[l.a], b = byId[l.b];
+    const ax = a.x + a.w / 2, ay = a.y + a.h / 2;
+    const bx = b.x + b.w / 2, by = b.y + b.h / 2;
+    el("line", { x1: ax, y1: ay, x2: bx, y2: by, class: l.kind === "via-deco" ? "via" : "trunk" });
+    el("text", { x: (ax + bx) / 2 + 6, y: (ay + by) / 2 - 6, class: "small" }, l.label || "");
+  }
+
+  for (const n of t.nodes) {
+    el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 6,
+                 class: n.type === "router" ? "router" : "sw" });
+    el("text", { x: n.x + 10, y: n.y + 20, class: "title" }, n.title);
+    el("text", { x: n.x + 10, y: n.y + 36, class: "small" }, n.sub || "");
+    n.ports.forEach((p, i) => {
+      const y = n.y + 50 + i * 20;
+      el("rect", { x: n.x + 10, y: y - 10, width: 12, height: 12, fill: ZONE_COLOR[p.zone] || "#ddd" });
+      const prefix = p.p !== undefined ? "p" + p.p + "  " : "";
+      const speed = p.speed ? "  [" + p.speed + "]" : "";
+      const planned = p.planned ? "  → " + p.planned : "";
+      el("text", { x: n.x + 28, y: y, class: "port" }, prefix + p.label + speed + planned);
+    });
+  }
+}
+
+fetch("topology.json")
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(draw)
+  .catch(e => { document.getElementById("meta").textContent = "Failed to load topology.json: " + e; });
+</script>
+</body>
+</html>

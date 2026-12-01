@@ -1,0 +1,73 @@
+{
+  "updated": "2026-12-02",
+  "note": "Edit this file to update the map. 'label' and 'speed' show the current state. 'planned' is the target zone after the VLAN migration.",
+  "nodes": [
+    {
+      "id": "opn",
+      "type": "router",
+      "title": "OPNsense 26.7",
+      "sub": "LAN igc1 (192.168.1.1) · WAN igc0_vlan300",
+      "x": 360,
+      "y": 10,
+      "ports": [
+        { "p": "igc1", "label": "to .23 port 8 (trunk)", "zone": "Uplink", "speed": "1G" }
+      ]
+    },
+    {
+      "id": "sw23",
+      "type": "switch",
+      "title": "TL-SG108PE (.23)",
+      "sub": "PoE · managed · 802.1Q",
+      "x": 40,
+      "y": 150,
+      "ports": [
+        { "p": 1, "label": "Deco hallway (.119)", "zone": "LAN", "speed": "1G", "planned": "Wi-Fi via Deco" },
+        { "p": 2, "label": "Deco attic (.151)", "zone": "LAN", "speed": "1G", "planned": "Wi-Fi via Deco" },
+        { "p": 3, "label": "(empty)", "zone": "None" },
+        { "p": 4, "label": "Envoy (solar)", "zone": "LAN", "speed": "100M", "planned": "IoT" },
+        { "p": 5, "label": "(empty)", "zone": "None" },
+        { "p": 6, "label": "trunk to .28 port 5", "zone": "Uplink", "speed": "1G" },
+        { "p": 7, "label": "Hue bridge", "zone": "LAN", "speed": "100M", "planned": "IoT" },
+        { "p": 8, "label": "trunk from OPNsense igc1", "zone": "Uplink", "speed": "1G" }
+      ]
+    },
+    {
+      "id": "sw170",
+      "type": "switch",
+      "title": "TL-SG108E (.170)",
+      "sub": "managed · 802.1Q not yet configured",
+      "x": 640,
+      "y": 150,
+      "ports": [
+        { "p": 1, "label": "from Deco attic (.151) distribution", "zone": "LAN", "speed": "1G" },
+        { "p": 2, "label": "(empty)", "zone": "None" },
+        { "p": 3, "label": "ubuntu-desktop (.153)", "zone": "Servers", "speed": "1G" },
+        { "p": 4, "label": "Growatt solar hub", "zone": "IoT", "speed": "10M (built-in)" },
+        { "p": 5, "label": "NAS (.211)", "zone": "Servers", "speed": "1G" },
+        { "p": 6, "label": "(empty)", "zone": "None" },
+        { "p": 7, "label": "(empty)", "zone": "None" },
+        { "p": 8, "label": "Raspberry Pi, HAOS (.203)", "zone": "Servers", "speed": "1G" }
+      ]
+    },
+    {
+      "id": "sw28",
+      "type": "switch",
+      "title": "TL-SG105PE (.28)",
+      "sub": "PoE · managed · 802.1Q",
+      "x": 40,
+      "y": 430,
+      "ports": [
+        { "p": 1, "label": "Backyard camera (.207)", "zone": "LAN", "speed": "100M", "planned": "Cameras (on hold: cabling)" },
+        { "p": 2, "label": "(empty)", "zone": "None" },
+        { "p": 3, "label": "(empty)", "zone": "None" },
+        { "p": 4, "label": "Google streamer (.176)", "zone": "LAN", "speed": "1G", "planned": "IoT" },
+        { "p": 5, "label": "trunk from .23 port 6", "zone": "Uplink", "speed": "1G" }
+      ]
+    }
+  ],
+  "links": [
+    { "a": "opn", "b": "sw23", "kind": "trunk", "label": "igc1 ↔ p8" },
+    { "a": "sw23", "b": "sw28", "kind": "trunk", "label": "p6 ↔ p5" },
+    { "a": "sw23", "b": "sw170", "kind": "via-deco", "label": "via Deco attic: p2 → Deco → .170 p1" }
+  ]
+}

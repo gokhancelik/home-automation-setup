@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: topology
+  namespace: topology
+  annotations:
+    # LAN only. topology.internal exists only in the router's DNS, so it's never reached from the internet.
+    # Plain HTTP: .internal names can't get public certificates.
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/whitelist-source-range: "192.168.1.0/24,10.10.10.0/24"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: topology.internal
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: topology
+                port:
+                  number: 80
