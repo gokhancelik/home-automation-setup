@@ -18,6 +18,13 @@ data:
     # go2rtc native Nest SDM API source — connects directly to Google's API
     go2rtc:
       streams:
+        # Single connection per camera stream; Frigate reads these via 127.0.0.1
+        doorbell:
+          - rtsp://{DOORBELL_USER}:{DOORBELL_PASSWORD}@192.168.1.180:8554/ch3
+        backyard:
+          - rtsp://{BACKYARD_USER}:{BACKYARD_PASSWORD}@192.168.1.207:8554/ch3
+        backyard_sub:
+          - rtsp://{BACKYARD_USER}:{BACKYARD_PASSWORD}@192.168.1.207:8554/ch4
         nest_back_garden:
           - "nest:?client_id={NEST_CLIENT_ID}&client_secret={NEST_CLIENT_SECRET}&refresh_token={NEST_REFRESH_TOKEN}&project_id={NEST_PROJECT_ID}&device_id={NEST_DEVICE_ID}"
 
@@ -31,27 +38,24 @@ data:
     database:
       path: /config/frigate.db
 
-    # Model configuration - Using default SSDLite MobileNet v2
-    # This is pre-installed and optimized for OpenVINO
+    # Model configuration - Frigate+ base model YOLOv9s 320x320 (OpenVINO)
+    # Previous: SSDLite MobileNet v2 (/openvino-model/ssdlite_mobilenet_v2.xml)
     model:
-      width: 300
-      height: 300
-      input_tensor: nhwc
-      input_pixel_format: bgr
-      path: /openvino-model/ssdlite_mobilenet_v2.xml
-      labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+      path: plus://8464f583cfba3056b144d95c8404b072
 
     # Recording and snapshot storage
     record:
       enabled: true
-      retain:
-        days: 7
-        mode: active_objects  # Only record when objects detected (was: motion)
-      events:
+      alerts:
         retain:
-          default: 30
-          mode: active_objects
-
+          days: 30
+      detections:
+        retain:
+          days: 30
+      continuous:
+        days: 0
+      motion:
+        days: 7
     snapshots:
       enabled: true
       retain:
@@ -68,18 +72,34 @@ data:
         - face  # Face detection enabled
       filters:
         person:
-          min_score: 0.5
-          threshold: 0.7
+          min_score: 0.80
+          threshold: 0.85
+          min_area: 2000   # Ignores tiny objects (adjust based on camera resolution)
+          max_area: 100000 # Ignores
           # Focus on face region for better person tracking
           mask:
         package:
-          min_score: 0.5
-          threshold: 0.7
+          min_score: 0.7
+          threshold: 0.8
+        car:
+          min_score: 0.7
+          threshold: 0.8
+        dog:
+          min_score: 0.7
+          threshold: 0.8
+        cat:
+          min_score: 0.7
+          threshold: 0.8
         face:
-          min_score: 0.6  # Higher threshold for face to reduce false positives
-          threshold: 0.75
+          min_score: 0.7  # Frigate+ scores higher than the default model
+          threshold: 0.8
           min_area: 500  # Minimum face size in pixels (small faces filtered out)
           max_area: 100000  # Maximum face size
+
+    # Semantic search (Explore text/similarity search) - small Jina v1 model on CPU
+    semantic_search:
+      enabled: true
+      model_size: small
 
     # FFmpeg hardware acceleration settings
     ffmpeg:
@@ -90,17 +110,18 @@ data:
       doorbell:
         enabled: true
         ffmpeg:
+          hwaccel_args: []  # software decode for small detect stream (VAAPI crashed on corrupt frames)
           inputs:
-            - path: rtsp://{DOORBELL_USER}:{DOORBELL_PASSWORD}@192.168.1.180:8554/ch3
+            - path: rtsp://127.0.0.1:8554/doorbell  # go2rtc restream
+              input_args: preset-rtsp-restream
               roles:
                 - detect
-            - path: rtsp://{DOORBELL_USER}:{DOORBELL_PASSWORD}@192.168.1.180:8554/ch3  # Use lower quality for recording too
-              roles:
                 - record
         detect:
           width: 640
           height: 480
           fps: 3  # Reduced from 5 to save bandwidth
+          enabled: true
         objects:
           track:
             - person
@@ -111,40 +132,50 @@ data:
             - face  # Track faces on doorbell camera
           filters:
             face:
-              min_score: 0.6
-              threshold: 0.75
+              min_score: 0.7
+              threshold: 0.8
         zones:
           front_porch:
             coordinates: 0,480,640,480,640,200,0,200
             objects:
               - person
               - face  # Face detection in front porch zone
+              - package
+              - dog
+              - cat
+              - car
         review:
           alerts:
             labels:
               - person
               - package
               - face  # Alert on face detection
+            required_zones: front_porch
           detections:
             labels:
               - dog
               - cat
               - car
 
+            required_zones: front_porch
       backyard:
         enabled: true  # Re-enabled - camera is active
         ffmpeg:
+          hwaccel_args: []  # software decode for small detect stream (VAAPI crashed on corrupt frames)
           inputs:
-            - path: rtsp://{BACKYARD_USER}:{BACKYARD_PASSWORD}@192.168.1.207:8554/ch4
+            - path: rtsp://127.0.0.1:8554/backyard_sub  # go2rtc restream
+              input_args: preset-rtsp-restream
               roles:
                 - detect
-            - path: rtsp://{BACKYARD_USER}:{BACKYARD_PASSWORD}@192.168.1.207:8554/ch3  # Lower quality stream for recording
+            - path: rtsp://127.0.0.1:8554/backyard  # go2rtc restream
+              input_args: preset-rtsp-restream
               roles:
                 - record
         detect:
           width: 640
           height: 360
           fps: 3  # Reduced from 5 to save bandwidth
+          enabled: true
         objects:
           track:
             - person
@@ -153,8 +184,8 @@ data:
             - face  # Track faces in backyard too
           filters:
             face:
-              min_score: 0.6
-              threshold: 0.75
+              min_score: 0.7
+              threshold: 0.8
         review:
           alerts:
             labels:
@@ -190,6 +221,7 @@ data:
           width: 1920
           height: 1080
           fps: 5
+          enabled: true
         objects:
           track:
             - person
@@ -198,12 +230,9 @@ data:
             - car
             - face
           filters:
-            person:
-              min_score: 0.5
-              threshold: 0.7
             face:
-              min_score: 0.6
-              threshold: 0.75
+              min_score: 0.7
+              threshold: 0.8
         review:
           alerts:
             labels:
@@ -214,3 +243,4 @@ data:
               - dog
               - cat
               - car
+    version: 0.17-0
