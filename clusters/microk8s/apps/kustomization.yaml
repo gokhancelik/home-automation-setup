@@ -13,4 +13,5 @@ resources:
   - paperclip-ingress/   # paperclip.gcelik.dev -> Paperclip on ubuntu-desktop (192.168.1.153:3100), LAN only
   - inventory/           # homebox.gcelik.dev + grocy.gcelik.dev
   - topology/            # topology.internal (LAN only): network map page
+  - study-plan/          # nl-study.gcelik.dev (Cloudflare -> ingress): Dutch A2 study plan page
   - tradingengine/        # trading namespace + Flux wiring for gokhancelik/TradingEngine (paper only), staged: see its README

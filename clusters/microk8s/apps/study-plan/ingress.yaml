@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: study-plan
+  namespace: study-plan
+  annotations:
+    # Public host routed by Cloudflare, which terminates TLS. Plain HTTP to the origin, so no ssl-redirect here.
+    # The page holds study notes only, no secrets.
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: nl-study.gcelik.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: study-plan
+                port:
+                  number: 80
