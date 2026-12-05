@@ -4,11 +4,16 @@ metadata:
   name: study-plan
   namespace: study-plan
   annotations:
-    # Public host routed by Cloudflare, which terminates TLS. Plain HTTP to the origin, so no ssl-redirect here.
-    # The page holds study notes only, no secrets.
-    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    # Public host behind Cloudflare. The certificate is issued by cert-manager (DNS-01 via Cloudflare),
+    # so Cloudflare can use "Full (strict)" and the origin serves a valid HTTPS certificate.
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - nl-study.gcelik.dev
+      secretName: study-plan-tls
   rules:
     - host: nl-study.gcelik.dev
       http:
