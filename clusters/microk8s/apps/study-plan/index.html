@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body { font-family: "DejaVu Sans", sans-serif; font-size: 11pt; color: #222; line-height: 1.45; }
   h1 { font-size: 20pt; color: #1d4e89; border-bottom: 3px solid #1d4e89; padding-bottom: 6px; }
@@ -17,6 +18,27 @@
   .task { margin: 6px 0; }
   .answerbox { border: 1px dashed #999; height: 46px; margin: 4px 0 10px 0; }
   .pb { page-break-before: always; }
+
+  .tw { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; padding: 14px; box-sizing: border-box; max-width: 900px; margin-left: auto; margin-right: auto; }
+  h1 { font-size: 1.5em; line-height: 1.25; }
+  h2 { font-size: 1.2em; margin-top: 20px; }
+  h3 { font-size: 1.05em; }
+  td, th { padding: 8px; min-width: 90px; }
+  .ex { white-space: pre-wrap; word-break: break-word; font-size: 0.9em; }
+  .box { padding: 10px 12px; }
+  .hw-area { font-size: 16px; min-height: 84px; }
+  .copy-btn { display: block; width: 100%; padding: 14px; font-size: 1.05em; }
+  .copy-msg { display: block; margin: 8px 0 0 0; }
+  .task { line-height: 1.5; }
+  @media (min-width: 700px) {
+    body { font-size: 12pt; }
+    .hw-area { min-height: 60px; }
+    .copy-btn { display: inline-block; width: auto; }
+    .copy-msg { display: inline; margin-left: 8px; }
+  }
+
 </style>
 </head>
 <body>
@@ -26,7 +48,7 @@
 Süre: 16 hafta, haftada 8 saat, kendi kendine çalışma.</p>
 
 <h2>1. Günlük ve haftalık yapı</h2>
-<table>
+<div class="tw"><table>
   <tr><th>Gün</th><th>Süre</th><th>Çalışma</th></tr>
   <tr><td>Pazartesi</td><td>1 saat</td><td>Gramer konusu + alıştırma</td></tr>
   <tr><td>Salı</td><td>1 saat</td><td>Gramer konusu + cümle kurma</td></tr>
@@ -35,11 +57,11 @@ Süre: 16 hafta, haftada 8 saat, kendi kendine çalışma.</p>
   <tr><td>Cuma</td><td>1 saat</td><td>Kelime tekrarı (tema bazlı) + okuma</td></tr>
   <tr><td>Cumartesi</td><td>1,5 saat</td><td>Konuşma: sesli monolog kaydı + ödev</td></tr>
   <tr><td>Pazar</td><td>0,5 saat</td><td>Haftalık tekrar ve ödev kontrolü için hazırlık</td></tr>
-</table>
+</table></div>
 <p class="note">Her gün Anki ile 10–15 dakika kelime tekrarı ayrıca yapılmalıdır. Bu süre 8 saatin içinde değil, ek olarak düşünülmelidir veya ilgili günlerin içinden ayrılmalıdır.</p>
 
 <h2>2. 16 haftalık takvim</h2>
-<table>
+<div class="tw"><table>
   <tr><th>Hafta</th><th>Odak</th><th>Ana hedef</th></tr>
   <tr><td>1</td><td>Cümle yapısı: V2, yan cümle, modal ve geçmiş zaman sonda</td><td>Doğru sıra ile 20 cümle</td></tr>
   <tr><td>2</td><td>Geçmiş zaman (heb/ben + geçmiş ortaç), 30 düzensiz fiil</td><td>Haftalık olayı geçmiş zamanla anlatma</td></tr>
@@ -51,7 +73,7 @@ Süre: 16 hafta, haftada 8 saat, kendi kendine çalışma.</p>
   <tr><td>11–12</td><td>Konuşma: 2 dakikalık sesli monolog, geçmiş zaman</td><td>Haftada 3 kayıt</td></tr>
   <tr><td>13–14</td><td>Sınav formatında deneme testleri (lezen, luisteren, schrijven, spreken)</td><td>Süre tutarak çözme</td></tr>
   <tr><td>15–16</td><td>Son tekrar, 2 tam deneme, eksikleri kapatma</td><td>Sınava hazır olma</td></tr>
-</table>
+</table></div>
 
 <h2>3. Temel gramer özeti</h2>
 <div class="box">
