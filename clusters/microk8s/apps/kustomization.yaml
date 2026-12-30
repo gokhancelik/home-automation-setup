@@ -5,6 +5,7 @@ resources:
   # - home-assistant/   # migrated to HAOS (192.168.1.203)
   # - matter-server/    # migrated to HAOS (192.168.1.203)
   - home-assistant-ingress/   # ha.gcelik.dev -> HAOS (192.168.1.203:8123)
+  - cloudflare-ddns/   # keeps Cloudflare A records in sync with the WAN IP (every 3h)
   - zigbee/
   - frigate/
   - test-web/

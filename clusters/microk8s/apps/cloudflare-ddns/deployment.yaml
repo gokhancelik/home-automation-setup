@@ -1,0 +1,58 @@
+# Keeps the Cloudflare A records for the public hostnames in sync with the
+# home WAN IP (ISP changes it periodically). Checks every 3 hours.
+#
+# Lives in the cert-manager namespace so it can reuse the existing
+# `cloudflare-api-token` SealedSecret (needs Zone:Read + DNS:Edit, which the
+# DNS-01 solver already requires). Do NOT add a namespace.yaml here: removing
+# it would make Flux prune the whole cert-manager namespace.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudflare-ddns
+  namespace: cert-manager
+  labels:
+    app.kubernetes.io/name: cloudflare-ddns
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflare-ddns
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cloudflare-ddns
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: cloudflare-ddns
+          image: favonia/cloudflare-ddns:1.15.1
+          env:
+            - name: CLOUDFLARE_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare-api-token
+                  key: api-token
+            - name: DOMAINS
+              # Wildcard A record covers all subdomains (ha, frigate, ...);
+              # the apex needs its own record.
+              value: "gcelik.dev,*.gcelik.dev"
+            - name: PROXIED
+              value: "true"
+            - name: IP6_PROVIDER
+              value: none
+            - name: UPDATE_CRON
+              value: "@every 3h"
+            - name: UPDATE_ON_START
+              value: "true"
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {memory: 64Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
